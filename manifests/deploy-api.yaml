@@ -24,7 +24,7 @@ spec:
           value: "false"
         - name: RUST_LOG
           value: "debug"
-        - ports:
+        ports:
           - containerPort: 9000
 ---
 
