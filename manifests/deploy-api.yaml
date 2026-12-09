@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-depl
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api-pod
+  template:
+    metadata:
+      labels:
+        app: api-pod
+    spec:
+      containers:
+      - image: doconnor/rust-api:1.0-amd64
+        name: api
+        env:
+        - name: MONGODB_URI
+          value: "mongodb://admin:secret@mongo-0.mongo-svc:27017/"
+        - name: REDIS_URI
+          value: "redis://redis-svc"
+        - name: ENABLE_WRITING_HANDLERS
+          value: "false"
+        - name: RUST_LOG
+          value: "debug"
+        - ports:
+          - containerPort: 9000
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: express-svc
+spec:
+  ports:
+  - port: 9000
+    protocol: TCP
+    targetPort: 9000
+  selector:
+    app: api-pod
